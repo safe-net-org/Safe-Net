@@ -37,6 +37,9 @@ Start here depending on what you want to evaluate:
 | How course content is structured and validated | [Content format](server/content/README.md) |
 | Security, privacy, and product trade-offs | [Hardening plan](docs/PRODUCT_HARDENING_PLAN.md) |
 | Verified behavior and remaining gaps | [Evidence and limitations](docs/EVIDENCE_AND_LIMITATIONS.md) |
+| Independent 2026 ablation benchmark (2,862 URLs) | [Benchmark 2026](docs/BENCHMARK_2026.md) |
+| Defense pack & jury Q&A (RU) | [Defense prep](docs/presentation/DEFENSE_PREP_RU.md) · [Jury Q&A](docs/presentation/JURY_QA_RU.txt) |
+| Direct RU VPS deployment kit (no Cloudflare) | [Deploy script](deploy/deploy-ru-vps.sh) · [Offline demo](deploy/demo-offline.sh) |
 | Early academic feedback | [Professor brief draft](docs/PROFESSOR_BRIEF_DRAFT.md) |
 | A concise project narrative for an academic or portfolio reviewer | [Project story](docs/PROJECT_STORY.md) |
 

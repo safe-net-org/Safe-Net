@@ -37,6 +37,13 @@ Local mail delivery checks are available through `bun run test:mail`; they read
 actual EN/RU messages from Mailpit and consume their links through HTTP. See
 [local verification](audits/LOCAL_VERIFICATION_2026-09-30.md).
 
+## 2026-12-17 adversarial hardening & independent detector ablation
+
+- **Detector & parity hardening:** added a zero-dependency multi-label Public Suffix List (`packages/guard-core/src/shared/domain.ts`), explicit `OFFICIAL_BRAND_DOMAINS` allowlist (preventing TLD-swap bypasses like `gosuslugi.top` from being capped down to safe), native Cyrillic `.рф` handling (`госуслуги.рф`, `орех.рф`), generic subdomain protection (`mail.hse.ru`), file-extension filtering in `hasMultipleDomainsInUrl` (`index.html`), clean ASCII query redaction (`x`), private/intranet host blocking, Quad9 DoH fallback, and unused permission removal (`scripting`, `activeTab`).
+- **Expanded parity & regression gates:** `ml-service/scripts/test_parity.py` verifies 113 brands, 130 official domains, 79 confusables, and identical scores/levels/signals across **41 shared URLs**; `evaluate.py --mode rules` checks 22 curated regression cases at canonical threshold `31`.
+- **Independent 2026 ablation benchmark ([`docs/BENCHMARK_2026.md`](BENCHMARK_2026.md)):** evaluated `rules`, raw `BERT-large` (`ealvaradob/bert-finetuned-phishing@fa8fb73a007174c410ab7160d4e4c6e6b8d998d4`), and hybrid `blend` on **2,862 domain-deduplicated URLs** (OpenPhish + Phishing.Database active + Tranco Top-1M global/`.ru` + `hard_benign` RU/EN). At strict `danger` (≥ 70), `blend` achieves **94.86% precision**, **31.30% recall** (5.1× over rules-only), and **1.41% FPR** (33.8× lower than raw BERT's 47.67% FPR under domain shift); at soft `suspicious` (≥ 31), uncalibrated BERT still drives 46.96% FPR and requires probability calibration.
+- **Unchanged boundaries:** no human-subjects / school learning study has been conducted, and Safe-Net does not claim measured educational transfer or replacement of commercial browser protection.
+
 ## What has not been established
 
 - No independent, source-separated detector benchmark has been run. The optional third-party BERT checkpoint has not been evaluated here; its upstream metrics are not Safe-Net metrics. See [model card](../ml-service/MODEL_CARD.md).
