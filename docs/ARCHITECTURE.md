@@ -43,7 +43,7 @@ Next.js server component, and in a plain test with no setup.
 
 ### `extension` — SafeNet Guard
 A Manifest V3 Chrome extension (WXT). Its `background` service worker scores each
-navigation via `guard-core` before the page loads (layer 1), optionally asks the
+committed navigation via `guard-core` locally (layer 1), optionally asks the
 ML service (layer 3), and reads the DOM through a content script (layer 4). It
 re-exports `guard-core` under its own `entities/analysis` path so its many
 internal imports resolve unchanged.

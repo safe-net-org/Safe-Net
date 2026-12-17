@@ -5,6 +5,7 @@ import { fetchRdap } from './rdap'
 import { checkThreatFeeds } from './threats'
 import { fetchVirusTotal } from './virustotal'
 import { getSettings } from '@/src/shared/lib/settings'
+import { isPrivateOrLocalHost } from '@/src/shared/lib/url-privacy'
 import type { DomainIntel } from './types'
 
 const TTL_MS = 6 * 60 * 60 * 1000
@@ -51,6 +52,14 @@ export async function fetchDomainIntel(domain: string): Promise<DomainIntel> {
       domain, fetchedAt: Date.now(),
       rdap: null, dns: null, geo: null, cert: null, threats: null, virusTotal: null,
       errors: ['intel-disabled'],
+    }
+  }
+
+  if (isPrivateOrLocalHost(domain)) {
+    return {
+      domain, fetchedAt: Date.now(),
+      rdap: null, dns: null, geo: null, cert: null, threats: null, virusTotal: null,
+      errors: ['private-host'],
     }
   }
 

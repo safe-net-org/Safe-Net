@@ -24,8 +24,16 @@ import { EmailVerificationService } from './email-verification.service'
 import { PasswordResetService } from './password-reset.service'
 
 const ONE_MINUTE_MS = 60_000
-/** Credential endpoints are the brute-force target, so they get their own cap. */
-const AUTH_ATTEMPTS_PER_MINUTE = 5
+/**
+ * Credential endpoints are the brute-force target, so they get a strict cap by
+ * default (5/min). Configurable via AUTH_THROTTLE_LIMIT for controlled
+ * classroom pilots where 25-40 learners share a single school NAT IP.
+ */
+const parsedAuthLimit = Number(process.env.AUTH_THROTTLE_LIMIT)
+const AUTH_ATTEMPTS_PER_MINUTE =
+	Number.isFinite(parsedAuthLimit) && parsedAuthLimit > 0
+		? Math.floor(parsedAuthLimit)
+		: 5
 
 @Controller('auth')
 export class AuthController {

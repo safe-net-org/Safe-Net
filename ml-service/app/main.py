@@ -1,4 +1,5 @@
 import logging
+import os
 import time
 
 from fastapi import FastAPI, HTTPException
@@ -19,12 +20,17 @@ app = FastAPI(
     version="1.2.0",
 )
 
+EXTRA_CORS_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv("ML_CORS_ORIGINS", "").split(",")
+    if origin.strip()
+]
+
 app.add_middleware(
     CORSMiddleware,
-    # A regex, not a list: CORSMiddleware matches allow_origins by exact string,
-    # so "http://localhost:*" never matched http://localhost:3000 and the web
-    # scanner's fetch failed CORS. This matches any localhost port and any
-    # extension origin.
+    allow_origins=EXTRA_CORS_ORIGINS,
+    # Matches any localhost port and any extension origin by default;
+    # production web origins are configured explicitly via ML_CORS_ORIGINS.
     allow_origin_regex=r"^(chrome-extension://.*|https?://localhost(:\d+)?|https?://127\.0\.0\.1(:\d+)?)$",
     allow_methods=["POST", "GET", "OPTIONS"],
     allow_headers=["*"],
@@ -55,7 +61,8 @@ async def health() -> HealthResponse:
 
 
 @app.post("/predict", response_model=PredictResponse)
-async def predict(request: PredictRequest) -> PredictResponse:
+def predict(request: PredictRequest) -> PredictResponse:
+    """Synchronous endpoint so FastAPI runs CPU-bound BERT inference in a worker threadpool."""
     t0 = time.perf_counter()
     try:
         result = get_model().predict(request.url)

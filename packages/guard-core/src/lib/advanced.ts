@@ -5,6 +5,7 @@
  */
 
 import { TOP_RU_BRANDS } from '../shared/brands'
+import { splitDomain } from '../shared/domain'
 import { levenshtein, transliterate } from '../shared/text'
 
 const BRAND_SET = new Set<string>(TOP_RU_BRANDS)
@@ -23,8 +24,7 @@ function deLeet(text: string): string {
 }
 
 function coreLabel(hostname: string): string {
-  const parts = hostname.replace(/^www\./, '').split('.')
-  return (parts.length >= 2 ? parts[parts.length - 2] : parts[0]).toLowerCase()
+  return splitDomain(hostname.replace(/^www\./, '')).sld.toLowerCase()
 }
 
 export interface LeetSquatResult {

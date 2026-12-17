@@ -1,14 +1,12 @@
 {
   "version": "0.2.0",
-  "sourceCommit": "8d1b2dcfda42",
-  "sha256": "0d6acb960e675ded968df06e2e20cb1572bdc86a3f2a8689189b5c008b419a1a",
+  "sourceCommit": "working-tree",
+  "sha256": "d1bdfce6f7cd44bb3d9c3647da293e95d6ba403f1328104459dfcc3c1c6b1b26",
   "browser": "Chrome, Manifest V3",
   "permissions": [
     "webNavigation",
     "tabs",
-    "storage",
-    "activeTab",
-    "scripting"
+    "storage"
   ],
   "hostPermissions": [
     "<all_urls>"

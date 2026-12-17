@@ -2,7 +2,7 @@ import { applyMlBlend } from '@/src/entities/analysis'
 import type { AnalysisResult, RiskSignal } from '@/src/entities/analysis'
 import { normalizeMlServiceUrl } from '@/src/shared/lib/ml-health'
 import { getSettings } from '@/src/shared/lib/settings'
-import { sanitizeUrlForMl } from '@/src/shared/lib/url-privacy'
+import { isPrivateOrLocalHost, sanitizeUrlForMl } from '@/src/shared/lib/url-privacy'
 
 const ML_TIMEOUT_MS = 2000
 
@@ -65,6 +65,13 @@ export async function queryMlService(url: string): Promise<MlResponse | null> {
     const sanitizedUrl = sanitizeUrlForMl(url)
     if (!endpoint || !sanitizedUrl) return null
 
+    // Never transmit local/intranet URLs to a non-loopback remote ML service.
+    const endpointHost = new URL(endpoint).hostname
+    const targetHost = new URL(sanitizedUrl).hostname
+    if (isPrivateOrLocalHost(targetHost) && !isPrivateOrLocalHost(endpointHost)) {
+      return null
+    }
+
     const controller = new AbortController()
     timeout = setTimeout(() => controller.abort(), ML_TIMEOUT_MS)
 
@@ -85,14 +92,17 @@ export async function queryMlService(url: string): Promise<MlResponse | null> {
 }
 
 export function mergeWithMl(local: AnalysisResult, ml: MlResponse): AnalysisResult {
-  const mlSignals: RiskSignal[] = ml.signals
-    .filter((s) => Math.abs(s.shap_value) > 0.05)
-    .slice(0, 5)
-    .map((s) => ({
-      key: `ml_${s.feature}`,
-      message: `[ML] ${s.label}`,
-      severity: s.severity,
-    }))
+  // The ML service returns deterministic rule signals alongside the scalar
+  // BERT probability; never mislabel rule signals as ML/SHAP attributions.
+  // Surface one honest summary signal when the neural classifier flags risk.
+  const mlProbability = ml.ml_probability ?? ml.probability
+  const mlSignals: RiskSignal[] = mlProbability >= 0.5
+    ? [{
+        key: 'ml_bert_opinion',
+        message: `ML-классификатор (BERT) оценил вероятность фишинга в ${Math.round(mlProbability * 100)}%`,
+        severity: mlProbability >= 0.75 ? 'high' : 'medium',
+      }]
+    : []
 
   // Blend with the shared guard-core function, not a second ad-hoc weighting:
   // the ml-service already blends server-side with the same rules, and doing a
@@ -100,6 +110,5 @@ export function mergeWithMl(local: AnalysisResult, ml: MlResponse): AnalysisResu
   // net output; the extension trusts its own local rule score and applies the
   // one canonical blend. Falls back to the pre-blend probability for older
   // service versions that did not return ml_probability.
-  const mlProbability = ml.ml_probability ?? ml.probability
   return applyMlBlend(local, mlProbability, mlSignals)
 }

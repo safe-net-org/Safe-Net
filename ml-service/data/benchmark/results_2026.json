@@ -1,0 +1,1554 @@
+{
+  "generated_at_utc": "2026-12-17T15:45:24.978726+00:00",
+  "environment": {
+    "machine": "arm64",
+    "platform": "macOS-27.2-arm64-arm-64bit",
+    "python": "3.12.13",
+    "bert_device": "mps"
+  },
+  "model": {
+    "id": "ealvaradob/bert-finetuned-phishing",
+    "revision": "fa8fb73a007174c410ab7160d4e4c6e6b8d998d4"
+  },
+  "dataset": {
+    "total": 2862,
+    "phishing": 1297,
+    "benign": 1565,
+    "dropped_duplicates": 35,
+    "dedup_by_domain": true,
+    "segments": {
+      "benign_tranco_global": 1000,
+      "benign_tranco_ru": 400,
+      "hard_benign_en": 90,
+      "hard_benign_ru": 75,
+      "phish_openphish": 47,
+      "phish_phishdb_http": 350,
+      "phish_phishdb_https": 900
+    }
+  },
+  "modes": {
+    "rules": {
+      "status": "OK",
+      "overall_at_31": {
+        "threshold": 31,
+        "tp": 321,
+        "tn": 1542,
+        "fp": 23,
+        "fn": 976,
+        "precision": 0.9331,
+        "recall": 0.2475,
+        "recall_ci95": [
+          0.2248,
+          0.2717
+        ],
+        "f1": 0.3912,
+        "fpr": 0.0147,
+        "fpr_ci95": [
+          0.0098,
+          0.022
+        ],
+        "balanced_accuracy": 0.6164
+      },
+      "overall_at_70": {
+        "threshold": 70,
+        "tp": 80,
+        "tn": 1550,
+        "fp": 15,
+        "fn": 1217,
+        "precision": 0.8421,
+        "recall": 0.0617,
+        "recall_ci95": [
+          0.0498,
+          0.0761
+        ],
+        "f1": 0.1149,
+        "fpr": 0.0096,
+        "fpr_ci95": [
+          0.0058,
+          0.0158
+        ],
+        "balanced_accuracy": 0.526
+      },
+      "by_segment": {
+        "benign_tranco_global": {
+          "count": 1000,
+          "at_31": {
+            "threshold": 31,
+            "tp": 0,
+            "tn": 985,
+            "fp": 15,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.0
+            ],
+            "f1": 0.0,
+            "fpr": 0.015,
+            "fpr_ci95": [
+              0.0091,
+              0.0246
+            ],
+            "balanced_accuracy": 0.0
+          },
+          "at_70": {
+            "threshold": 70,
+            "tp": 0,
+            "tn": 990,
+            "fp": 10,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.0
+            ],
+            "f1": 0.0,
+            "fpr": 0.01,
+            "fpr_ci95": [
+              0.0054,
+              0.0183
+            ],
+            "balanced_accuracy": 0.0
+          }
+        },
+        "benign_tranco_ru": {
+          "count": 400,
+          "at_31": {
+            "threshold": 31,
+            "tp": 0,
+            "tn": 397,
+            "fp": 3,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.0
+            ],
+            "f1": 0.0,
+            "fpr": 0.0075,
+            "fpr_ci95": [
+              0.0026,
+              0.0218
+            ],
+            "balanced_accuracy": 0.0
+          },
+          "at_70": {
+            "threshold": 70,
+            "tp": 0,
+            "tn": 399,
+            "fp": 1,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.0
+            ],
+            "f1": 0.0,
+            "fpr": 0.0025,
+            "fpr_ci95": [
+              0.0004,
+              0.014
+            ],
+            "balanced_accuracy": 0.0
+          }
+        },
+        "hard_benign_en": {
+          "count": 90,
+          "at_31": {
+            "threshold": 31,
+            "tp": 0,
+            "tn": 88,
+            "fp": 2,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.0
+            ],
+            "f1": 0.0,
+            "fpr": 0.0222,
+            "fpr_ci95": [
+              0.0061,
+              0.0774
+            ],
+            "balanced_accuracy": 0.0
+          },
+          "at_70": {
+            "threshold": 70,
+            "tp": 0,
+            "tn": 88,
+            "fp": 2,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.0
+            ],
+            "f1": 0.0,
+            "fpr": 0.0222,
+            "fpr_ci95": [
+              0.0061,
+              0.0774
+            ],
+            "balanced_accuracy": 0.0
+          }
+        },
+        "hard_benign_ru": {
+          "count": 75,
+          "at_31": {
+            "threshold": 31,
+            "tp": 0,
+            "tn": 72,
+            "fp": 3,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.0
+            ],
+            "f1": 0.0,
+            "fpr": 0.04,
+            "fpr_ci95": [
+              0.0137,
+              0.1111
+            ],
+            "balanced_accuracy": 0.0
+          },
+          "at_70": {
+            "threshold": 70,
+            "tp": 0,
+            "tn": 73,
+            "fp": 2,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.0
+            ],
+            "f1": 0.0,
+            "fpr": 0.0267,
+            "fpr_ci95": [
+              0.0073,
+              0.0921
+            ],
+            "balanced_accuracy": 0.0
+          }
+        },
+        "phish_openphish": {
+          "count": 47,
+          "at_31": {
+            "threshold": 31,
+            "tp": 13,
+            "tn": 0,
+            "fp": 0,
+            "fn": 34,
+            "precision": 1.0,
+            "recall": 0.2766,
+            "recall_ci95": [
+              0.1694,
+              0.4176
+            ],
+            "f1": 0.4333,
+            "fpr": 0.0,
+            "fpr_ci95": [
+              0.0,
+              0.0
+            ],
+            "balanced_accuracy": 0.0
+          },
+          "at_70": {
+            "threshold": 70,
+            "tp": 3,
+            "tn": 0,
+            "fp": 0,
+            "fn": 44,
+            "precision": 1.0,
+            "recall": 0.0638,
+            "recall_ci95": [
+              0.0219,
+              0.1716
+            ],
+            "f1": 0.12,
+            "fpr": 0.0,
+            "fpr_ci95": [
+              0.0,
+              0.0
+            ],
+            "balanced_accuracy": 0.0
+          }
+        },
+        "phish_phishdb_http": {
+          "count": 350,
+          "at_31": {
+            "threshold": 31,
+            "tp": 173,
+            "tn": 0,
+            "fp": 0,
+            "fn": 177,
+            "precision": 1.0,
+            "recall": 0.4943,
+            "recall_ci95": [
+              0.4423,
+              0.5464
+            ],
+            "f1": 0.6616,
+            "fpr": 0.0,
+            "fpr_ci95": [
+              0.0,
+              0.0
+            ],
+            "balanced_accuracy": 0.0
+          },
+          "at_70": {
+            "threshold": 70,
+            "tp": 31,
+            "tn": 0,
+            "fp": 0,
+            "fn": 319,
+            "precision": 1.0,
+            "recall": 0.0886,
+            "recall_ci95": [
+              0.0631,
+              0.123
+            ],
+            "f1": 0.1627,
+            "fpr": 0.0,
+            "fpr_ci95": [
+              0.0,
+              0.0
+            ],
+            "balanced_accuracy": 0.0
+          }
+        },
+        "phish_phishdb_https": {
+          "count": 900,
+          "at_31": {
+            "threshold": 31,
+            "tp": 135,
+            "tn": 0,
+            "fp": 0,
+            "fn": 765,
+            "precision": 1.0,
+            "recall": 0.15,
+            "recall_ci95": [
+              0.1282,
+              0.1748
+            ],
+            "f1": 0.2609,
+            "fpr": 0.0,
+            "fpr_ci95": [
+              0.0,
+              0.0
+            ],
+            "balanced_accuracy": 0.0
+          },
+          "at_70": {
+            "threshold": 70,
+            "tp": 46,
+            "tn": 0,
+            "fp": 0,
+            "fn": 854,
+            "precision": 1.0,
+            "recall": 0.0511,
+            "recall_ci95": [
+              0.0385,
+              0.0675
+            ],
+            "f1": 0.0973,
+            "fpr": 0.0,
+            "fpr_ci95": [
+              0.0,
+              0.0
+            ],
+            "balanced_accuracy": 0.0
+          }
+        }
+      },
+      "latency_ms": {
+        "p50": 0.61,
+        "p95": 1.53,
+        "mean": 0.73
+      },
+      "sample_false_positives_at_31": [
+        {
+          "url": "https://revolve.com/",
+          "segment": "benign_tranco_global",
+          "score": 75
+        },
+        {
+          "url": "https://google.com.jm/",
+          "segment": "benign_tranco_global",
+          "score": 88
+        },
+        {
+          "url": "https://ssl-images-amazon.com/",
+          "segment": "benign_tranco_global",
+          "score": 35
+        },
+        {
+          "url": "https://xn----ztbcbceder.net/",
+          "segment": "benign_tranco_global",
+          "score": 40
+        },
+        {
+          "url": "https://stripe-terminal-local-reader.net/",
+          "segment": "benign_tranco_global",
+          "score": 35
+        },
+        {
+          "url": "https://google.co.cr/",
+          "segment": "benign_tranco_global",
+          "score": 88
+        },
+        {
+          "url": "https://telegra.ph/",
+          "segment": "benign_tranco_global",
+          "score": 75
+        },
+        {
+          "url": "https://twister.porn/",
+          "segment": "benign_tranco_global",
+          "score": 75
+        },
+        {
+          "url": "https://google.com.gi/",
+          "segment": "benign_tranco_global",
+          "score": 88
+        },
+        {
+          "url": "https://google.com.bz/",
+          "segment": "benign_tranco_global",
+          "score": 88
+        },
+        {
+          "url": "https://usbank.com/",
+          "segment": "benign_tranco_global",
+          "score": 83
+        },
+        {
+          "url": "https://google.cf/",
+          "segment": "benign_tranco_global",
+          "score": 35
+        },
+        {
+          "url": "https://sberbank-tele.com/",
+          "segment": "benign_tranco_global",
+          "score": 43
+        },
+        {
+          "url": "https://google.com.mm/",
+          "segment": "benign_tranco_global",
+          "score": 88
+        },
+        {
+          "url": "https://stripes.com/",
+          "segment": "benign_tranco_global",
+          "score": 75
+        }
+      ],
+      "sample_false_negatives_at_31": [
+        {
+          "url": "https://signin.broker/E.2s-8W0iYO7mg0g?%2Flink%3Furl=x",
+          "segment": "phish_openphish",
+          "score": 18
+        },
+        {
+          "url": "https://wwwhg1717.com/index.html",
+          "segment": "phish_openphish",
+          "score": 0
+        },
+        {
+          "url": "https://m365-uni-jena.de/app/UWTbFR8b7CmAXYMFXwwwdK",
+          "segment": "phish_openphish",
+          "score": 0
+        },
+        {
+          "url": "https://sistemadeemissao.com/",
+          "segment": "phish_openphish",
+          "score": 0
+        },
+        {
+          "url": "https://b365z.com/server/php/libs/vendors/OAuth2/ClientAssertionType",
+          "segment": "phish_openphish",
+          "score": 8
+        },
+        {
+          "url": "http://www.mfab.hu/artworks/10478/",
+          "segment": "phish_openphish",
+          "score": 20
+        },
+        {
+          "url": "https://reminders-timeline-19a4.62826877.workers.dev/Policy_Violation/",
+          "segment": "phish_openphish",
+          "score": 12
+        },
+        {
+          "url": "https://mimagyarok.hu/swisspass-2026/",
+          "segment": "phish_openphish",
+          "score": 0
+        },
+        {
+          "url": "https://zyexx.com/p61217157q3ba04e2a0bd6b91dco9d28b8d3.html",
+          "segment": "phish_openphish",
+          "score": 0
+        },
+        {
+          "url": "https://uiophxldlogen.gitbook.io/sign-in",
+          "segment": "phish_openphish",
+          "score": 0
+        },
+        {
+          "url": "https://www.homelifemoves.com/Home/Landing",
+          "segment": "phish_openphish",
+          "score": 0
+        },
+        {
+          "url": "https://chtme.com/447xxx000",
+          "segment": "phish_openphish",
+          "score": 0
+        },
+        {
+          "url": "https://easywebtdaccess.com/signin/index.html",
+          "segment": "phish_openphish",
+          "score": 8
+        },
+        {
+          "url": "https://dbsbanklimited.loadness.com/DBSBankLimited?DBSBankLimited=x",
+          "segment": "phish_openphish",
+          "score": 8
+        },
+        {
+          "url": "https://gchbhy.weebly.com/",
+          "segment": "phish_openphish",
+          "score": 20
+        }
+      ]
+    },
+    "bert": {
+      "status": "OK",
+      "overall_at_31": {
+        "threshold": 31,
+        "tp": 1203,
+        "tn": 812,
+        "fp": 753,
+        "fn": 94,
+        "precision": 0.615,
+        "recall": 0.9275,
+        "recall_ci95": [
+          0.9121,
+          0.9404
+        ],
+        "f1": 0.7396,
+        "fpr": 0.4812,
+        "fpr_ci95": [
+          0.4565,
+          0.5059
+        ],
+        "balanced_accuracy": 0.7232
+      },
+      "overall_at_70": {
+        "threshold": 70,
+        "tp": 1200,
+        "tn": 819,
+        "fp": 746,
+        "fn": 97,
+        "precision": 0.6166,
+        "recall": 0.9252,
+        "recall_ci95": [
+          0.9096,
+          0.9383
+        ],
+        "f1": 0.7401,
+        "fpr": 0.4767,
+        "fpr_ci95": [
+          0.452,
+          0.5014
+        ],
+        "balanced_accuracy": 0.7243
+      },
+      "by_segment": {
+        "benign_tranco_global": {
+          "count": 1000,
+          "at_31": {
+            "threshold": 31,
+            "tp": 0,
+            "tn": 516,
+            "fp": 484,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.0
+            ],
+            "f1": 0.0,
+            "fpr": 0.484,
+            "fpr_ci95": [
+              0.4531,
+              0.515
+            ],
+            "balanced_accuracy": 0.0
+          },
+          "at_70": {
+            "threshold": 70,
+            "tp": 0,
+            "tn": 519,
+            "fp": 481,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.0
+            ],
+            "f1": 0.0,
+            "fpr": 0.481,
+            "fpr_ci95": [
+              0.4502,
+              0.512
+            ],
+            "balanced_accuracy": 0.0
+          }
+        },
+        "benign_tranco_ru": {
+          "count": 400,
+          "at_31": {
+            "threshold": 31,
+            "tp": 0,
+            "tn": 167,
+            "fp": 233,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.0
+            ],
+            "f1": 0.0,
+            "fpr": 0.5825,
+            "fpr_ci95": [
+              0.5336,
+              0.6298
+            ],
+            "balanced_accuracy": 0.0
+          },
+          "at_70": {
+            "threshold": 70,
+            "tp": 0,
+            "tn": 171,
+            "fp": 229,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.0
+            ],
+            "f1": 0.0,
+            "fpr": 0.5725,
+            "fpr_ci95": [
+              0.5236,
+              0.6201
+            ],
+            "balanced_accuracy": 0.0
+          }
+        },
+        "hard_benign_en": {
+          "count": 90,
+          "at_31": {
+            "threshold": 31,
+            "tp": 0,
+            "tn": 77,
+            "fp": 13,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.0
+            ],
+            "f1": 0.0,
+            "fpr": 0.1444,
+            "fpr_ci95": [
+              0.0864,
+              0.2316
+            ],
+            "balanced_accuracy": 0.0
+          },
+          "at_70": {
+            "threshold": 70,
+            "tp": 0,
+            "tn": 77,
+            "fp": 13,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.0
+            ],
+            "f1": 0.0,
+            "fpr": 0.1444,
+            "fpr_ci95": [
+              0.0864,
+              0.2316
+            ],
+            "balanced_accuracy": 0.0
+          }
+        },
+        "hard_benign_ru": {
+          "count": 75,
+          "at_31": {
+            "threshold": 31,
+            "tp": 0,
+            "tn": 52,
+            "fp": 23,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.0
+            ],
+            "f1": 0.0,
+            "fpr": 0.3067,
+            "fpr_ci95": [
+              0.2139,
+              0.4183
+            ],
+            "balanced_accuracy": 0.0
+          },
+          "at_70": {
+            "threshold": 70,
+            "tp": 0,
+            "tn": 52,
+            "fp": 23,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.0
+            ],
+            "f1": 0.0,
+            "fpr": 0.3067,
+            "fpr_ci95": [
+              0.2139,
+              0.4183
+            ],
+            "balanced_accuracy": 0.0
+          }
+        },
+        "phish_openphish": {
+          "count": 47,
+          "at_31": {
+            "threshold": 31,
+            "tp": 37,
+            "tn": 0,
+            "fp": 0,
+            "fn": 10,
+            "precision": 1.0,
+            "recall": 0.7872,
+            "recall_ci95": [
+              0.651,
+              0.8801
+            ],
+            "f1": 0.881,
+            "fpr": 0.0,
+            "fpr_ci95": [
+              0.0,
+              0.0
+            ],
+            "balanced_accuracy": 0.0
+          },
+          "at_70": {
+            "threshold": 70,
+            "tp": 37,
+            "tn": 0,
+            "fp": 0,
+            "fn": 10,
+            "precision": 1.0,
+            "recall": 0.7872,
+            "recall_ci95": [
+              0.651,
+              0.8801
+            ],
+            "f1": 0.881,
+            "fpr": 0.0,
+            "fpr_ci95": [
+              0.0,
+              0.0
+            ],
+            "balanced_accuracy": 0.0
+          }
+        },
+        "phish_phishdb_http": {
+          "count": 350,
+          "at_31": {
+            "threshold": 31,
+            "tp": 329,
+            "tn": 0,
+            "fp": 0,
+            "fn": 21,
+            "precision": 1.0,
+            "recall": 0.94,
+            "recall_ci95": [
+              0.91,
+              0.9604
+            ],
+            "f1": 0.9691,
+            "fpr": 0.0,
+            "fpr_ci95": [
+              0.0,
+              0.0
+            ],
+            "balanced_accuracy": 0.0
+          },
+          "at_70": {
+            "threshold": 70,
+            "tp": 329,
+            "tn": 0,
+            "fp": 0,
+            "fn": 21,
+            "precision": 1.0,
+            "recall": 0.94,
+            "recall_ci95": [
+              0.91,
+              0.9604
+            ],
+            "f1": 0.9691,
+            "fpr": 0.0,
+            "fpr_ci95": [
+              0.0,
+              0.0
+            ],
+            "balanced_accuracy": 0.0
+          }
+        },
+        "phish_phishdb_https": {
+          "count": 900,
+          "at_31": {
+            "threshold": 31,
+            "tp": 837,
+            "tn": 0,
+            "fp": 0,
+            "fn": 63,
+            "precision": 1.0,
+            "recall": 0.93,
+            "recall_ci95": [
+              0.9114,
+              0.9449
+            ],
+            "f1": 0.9637,
+            "fpr": 0.0,
+            "fpr_ci95": [
+              0.0,
+              0.0
+            ],
+            "balanced_accuracy": 0.0
+          },
+          "at_70": {
+            "threshold": 70,
+            "tp": 834,
+            "tn": 0,
+            "fp": 0,
+            "fn": 66,
+            "precision": 1.0,
+            "recall": 0.9267,
+            "recall_ci95": [
+              0.9078,
+              0.9419
+            ],
+            "f1": 0.9619,
+            "fpr": 0.0,
+            "fpr_ci95": [
+              0.0,
+              0.0
+            ],
+            "balanced_accuracy": 0.0
+          }
+        }
+      },
+      "latency_ms": {
+        "p50": 13.15,
+        "p95": 103.44,
+        "mean": 26.55
+      },
+      "sample_false_positives_at_31": [
+        {
+          "url": "https://sezane.com/",
+          "segment": "benign_tranco_global",
+          "score": 98
+        },
+        {
+          "url": "https://adtelligent.com/",
+          "segment": "benign_tranco_global",
+          "score": 100
+        },
+        {
+          "url": "https://genieesspv.jp/",
+          "segment": "benign_tranco_global",
+          "score": 100
+        },
+        {
+          "url": "https://shengboglobal.com/",
+          "segment": "benign_tranco_global",
+          "score": 100
+        },
+        {
+          "url": "https://sltrib.com/",
+          "segment": "benign_tranco_global",
+          "score": 100
+        },
+        {
+          "url": "https://deltaork.com/",
+          "segment": "benign_tranco_global",
+          "score": 100
+        },
+        {
+          "url": "https://wswebcdn.info/",
+          "segment": "benign_tranco_global",
+          "score": 100
+        },
+        {
+          "url": "https://cao.go.jp/",
+          "segment": "benign_tranco_global",
+          "score": 100
+        },
+        {
+          "url": "https://bitwarden.com/",
+          "segment": "benign_tranco_global",
+          "score": 100
+        },
+        {
+          "url": "https://google.com.jm/",
+          "segment": "benign_tranco_global",
+          "score": 100
+        },
+        {
+          "url": "https://btloader.com/",
+          "segment": "benign_tranco_global",
+          "score": 100
+        },
+        {
+          "url": "https://x-fetish.tube/",
+          "segment": "benign_tranco_global",
+          "score": 100
+        },
+        {
+          "url": "https://nfcube.com/",
+          "segment": "benign_tranco_global",
+          "score": 100
+        },
+        {
+          "url": "https://ssl-images-amazon.com/",
+          "segment": "benign_tranco_global",
+          "score": 100
+        },
+        {
+          "url": "https://mystrikingly.com/",
+          "segment": "benign_tranco_global",
+          "score": 100
+        }
+      ],
+      "sample_false_negatives_at_31": [
+        {
+          "url": "https://wwwhg1717.com/index.html",
+          "segment": "phish_openphish",
+          "score": 1
+        },
+        {
+          "url": "http://www.mfab.hu/artworks/10478/",
+          "segment": "phish_openphish",
+          "score": 0
+        },
+        {
+          "url": "https://reminders-timeline-19a4.62826877.workers.dev/Policy_Violation/",
+          "segment": "phish_openphish",
+          "score": 0
+        },
+        {
+          "url": "https://www.homelifemoves.com/Home/Landing",
+          "segment": "phish_openphish",
+          "score": 0
+        },
+        {
+          "url": "https://www.roblox.com.ss/games/111280465469719/Neon-Coast-CRIME-CITY?privateServerLinkCode=x",
+          "segment": "phish_openphish",
+          "score": 0
+        },
+        {
+          "url": "https://chtme.com/447xxx000",
+          "segment": "phish_openphish",
+          "score": 8
+        },
+        {
+          "url": "https://openanthropic.com/view/b3a9e7acc9",
+          "segment": "phish_openphish",
+          "score": 0
+        },
+        {
+          "url": "https://www.roblox.ly/users/6251156411/profile",
+          "segment": "phish_openphish",
+          "score": 0
+        },
+        {
+          "url": "http://www.barcapp1.com/",
+          "segment": "phish_openphish",
+          "score": 0
+        },
+        {
+          "url": "https://roblox.com.kz/users/5118614341/profile",
+          "segment": "phish_openphish",
+          "score": 0
+        },
+        {
+          "url": "https://manualresolve.com/",
+          "segment": "phish_phishdb_https",
+          "score": 0
+        },
+        {
+          "url": "https://moderatortestsacademy.com/",
+          "segment": "phish_phishdb_https",
+          "score": 0
+        },
+        {
+          "url": "https://www.matadormeteo.com/survey/27415/source=39-/subid=39/nrp=2b91c740b03a4567ae2eead54ff56d45",
+          "segment": "phish_phishdb_https",
+          "score": 0
+        },
+        {
+          "url": "https://steam.communityartlist.com/sharedfiles/filedetails/id=22958664",
+          "segment": "phish_phishdb_https",
+          "score": 1
+        },
+        {
+          "url": "https://mcnamarastone.com/",
+          "segment": "phish_phishdb_https",
+          "score": 0
+        }
+      ],
+      "batched_throughput_ms_per_url": 8.94
+    },
+    "blend": {
+      "status": "OK",
+      "overall_at_31": {
+        "threshold": 31,
+        "tp": 1218,
+        "tn": 830,
+        "fp": 735,
+        "fn": 79,
+        "precision": 0.6237,
+        "recall": 0.9391,
+        "recall_ci95": [
+          0.9247,
+          0.9509
+        ],
+        "f1": 0.7495,
+        "fpr": 0.4696,
+        "fpr_ci95": [
+          0.445,
+          0.4944
+        ],
+        "balanced_accuracy": 0.7347
+      },
+      "overall_at_70": {
+        "threshold": 70,
+        "tp": 406,
+        "tn": 1543,
+        "fp": 22,
+        "fn": 891,
+        "precision": 0.9486,
+        "recall": 0.313,
+        "recall_ci95": [
+          0.2884,
+          0.3388
+        ],
+        "f1": 0.4707,
+        "fpr": 0.0141,
+        "fpr_ci95": [
+          0.0093,
+          0.0212
+        ],
+        "balanced_accuracy": 0.6495
+      },
+      "by_segment": {
+        "benign_tranco_global": {
+          "count": 1000,
+          "at_31": {
+            "threshold": 31,
+            "tp": 0,
+            "tn": 515,
+            "fp": 485,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.0
+            ],
+            "f1": 0.0,
+            "fpr": 0.485,
+            "fpr_ci95": [
+              0.4541,
+              0.516
+            ],
+            "balanced_accuracy": 0.0
+          },
+          "at_70": {
+            "threshold": 70,
+            "tp": 0,
+            "tn": 985,
+            "fp": 15,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.0
+            ],
+            "f1": 0.0,
+            "fpr": 0.015,
+            "fpr_ci95": [
+              0.0091,
+              0.0246
+            ],
+            "balanced_accuracy": 0.0
+          }
+        },
+        "benign_tranco_ru": {
+          "count": 400,
+          "at_31": {
+            "threshold": 31,
+            "tp": 0,
+            "tn": 167,
+            "fp": 233,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.0
+            ],
+            "f1": 0.0,
+            "fpr": 0.5825,
+            "fpr_ci95": [
+              0.5336,
+              0.6298
+            ],
+            "balanced_accuracy": 0.0
+          },
+          "at_70": {
+            "threshold": 70,
+            "tp": 0,
+            "tn": 397,
+            "fp": 3,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.0
+            ],
+            "f1": 0.0,
+            "fpr": 0.0075,
+            "fpr_ci95": [
+              0.0026,
+              0.0218
+            ],
+            "balanced_accuracy": 0.0
+          }
+        },
+        "hard_benign_en": {
+          "count": 90,
+          "at_31": {
+            "threshold": 31,
+            "tp": 0,
+            "tn": 82,
+            "fp": 8,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.0
+            ],
+            "f1": 0.0,
+            "fpr": 0.0889,
+            "fpr_ci95": [
+              0.0457,
+              0.1657
+            ],
+            "balanced_accuracy": 0.0
+          },
+          "at_70": {
+            "threshold": 70,
+            "tp": 0,
+            "tn": 88,
+            "fp": 2,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.0
+            ],
+            "f1": 0.0,
+            "fpr": 0.0222,
+            "fpr_ci95": [
+              0.0061,
+              0.0774
+            ],
+            "balanced_accuracy": 0.0
+          }
+        },
+        "hard_benign_ru": {
+          "count": 75,
+          "at_31": {
+            "threshold": 31,
+            "tp": 0,
+            "tn": 66,
+            "fp": 9,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.0
+            ],
+            "f1": 0.0,
+            "fpr": 0.12,
+            "fpr_ci95": [
+              0.0644,
+              0.2126
+            ],
+            "balanced_accuracy": 0.0
+          },
+          "at_70": {
+            "threshold": 70,
+            "tp": 0,
+            "tn": 73,
+            "fp": 2,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.0
+            ],
+            "f1": 0.0,
+            "fpr": 0.0267,
+            "fpr_ci95": [
+              0.0073,
+              0.0921
+            ],
+            "balanced_accuracy": 0.0
+          }
+        },
+        "phish_openphish": {
+          "count": 47,
+          "at_31": {
+            "threshold": 31,
+            "tp": 40,
+            "tn": 0,
+            "fp": 0,
+            "fn": 7,
+            "precision": 1.0,
+            "recall": 0.8511,
+            "recall_ci95": [
+              0.7231,
+              0.9259
+            ],
+            "f1": 0.9195,
+            "fpr": 0.0,
+            "fpr_ci95": [
+              0.0,
+              0.0
+            ],
+            "balanced_accuracy": 0.0
+          },
+          "at_70": {
+            "threshold": 70,
+            "tp": 13,
+            "tn": 0,
+            "fp": 0,
+            "fn": 34,
+            "precision": 1.0,
+            "recall": 0.2766,
+            "recall_ci95": [
+              0.1694,
+              0.4176
+            ],
+            "f1": 0.4333,
+            "fpr": 0.0,
+            "fpr_ci95": [
+              0.0,
+              0.0
+            ],
+            "balanced_accuracy": 0.0
+          }
+        },
+        "phish_phishdb_http": {
+          "count": 350,
+          "at_31": {
+            "threshold": 31,
+            "tp": 330,
+            "tn": 0,
+            "fp": 0,
+            "fn": 20,
+            "precision": 1.0,
+            "recall": 0.9429,
+            "recall_ci95": [
+              0.9134,
+              0.9627
+            ],
+            "f1": 0.9706,
+            "fpr": 0.0,
+            "fpr_ci95": [
+              0.0,
+              0.0
+            ],
+            "balanced_accuracy": 0.0
+          },
+          "at_70": {
+            "threshold": 70,
+            "tp": 212,
+            "tn": 0,
+            "fp": 0,
+            "fn": 138,
+            "precision": 1.0,
+            "recall": 0.6057,
+            "recall_ci95": [
+              0.5536,
+              0.6555
+            ],
+            "f1": 0.7544,
+            "fpr": 0.0,
+            "fpr_ci95": [
+              0.0,
+              0.0
+            ],
+            "balanced_accuracy": 0.0
+          }
+        },
+        "phish_phishdb_https": {
+          "count": 900,
+          "at_31": {
+            "threshold": 31,
+            "tp": 848,
+            "tn": 0,
+            "fp": 0,
+            "fn": 52,
+            "precision": 1.0,
+            "recall": 0.9422,
+            "recall_ci95": [
+              0.925,
+              0.9557
+            ],
+            "f1": 0.9703,
+            "fpr": 0.0,
+            "fpr_ci95": [
+              0.0,
+              0.0
+            ],
+            "balanced_accuracy": 0.0
+          },
+          "at_70": {
+            "threshold": 70,
+            "tp": 181,
+            "tn": 0,
+            "fp": 0,
+            "fn": 719,
+            "precision": 1.0,
+            "recall": 0.2011,
+            "recall_ci95": [
+              0.1762,
+              0.2285
+            ],
+            "f1": 0.3349,
+            "fpr": 0.0,
+            "fpr_ci95": [
+              0.0,
+              0.0
+            ],
+            "balanced_accuracy": 0.0
+          }
+        }
+      },
+      "latency_ms": {
+        "p50": 13.88,
+        "p95": 104.16,
+        "mean": 27.25
+      },
+      "sample_false_positives_at_31": [
+        {
+          "url": "https://sezane.com/",
+          "segment": "benign_tranco_global",
+          "score": 59
+        },
+        {
+          "url": "https://adtelligent.com/",
+          "segment": "benign_tranco_global",
+          "score": 60
+        },
+        {
+          "url": "https://genieesspv.jp/",
+          "segment": "benign_tranco_global",
+          "score": 60
+        },
+        {
+          "url": "https://shengboglobal.com/",
+          "segment": "benign_tranco_global",
+          "score": 60
+        },
+        {
+          "url": "https://sltrib.com/",
+          "segment": "benign_tranco_global",
+          "score": 60
+        },
+        {
+          "url": "https://revolve.com/",
+          "segment": "benign_tranco_global",
+          "score": 75
+        },
+        {
+          "url": "https://deltaork.com/",
+          "segment": "benign_tranco_global",
+          "score": 60
+        },
+        {
+          "url": "https://wswebcdn.info/",
+          "segment": "benign_tranco_global",
+          "score": 60
+        },
+        {
+          "url": "https://cao.go.jp/",
+          "segment": "benign_tranco_global",
+          "score": 60
+        },
+        {
+          "url": "https://bitwarden.com/",
+          "segment": "benign_tranco_global",
+          "score": 60
+        },
+        {
+          "url": "https://google.com.jm/",
+          "segment": "benign_tranco_global",
+          "score": 100
+        },
+        {
+          "url": "https://btloader.com/",
+          "segment": "benign_tranco_global",
+          "score": 60
+        },
+        {
+          "url": "https://x-fetish.tube/",
+          "segment": "benign_tranco_global",
+          "score": 60
+        },
+        {
+          "url": "https://nfcube.com/",
+          "segment": "benign_tranco_global",
+          "score": 60
+        },
+        {
+          "url": "https://ssl-images-amazon.com/",
+          "segment": "benign_tranco_global",
+          "score": 74
+        }
+      ],
+      "sample_false_negatives_at_31": [
+        {
+          "url": "https://wwwhg1717.com/index.html",
+          "segment": "phish_openphish",
+          "score": 1
+        },
+        {
+          "url": "http://www.mfab.hu/artworks/10478/",
+          "segment": "phish_openphish",
+          "score": 20
+        },
+        {
+          "url": "https://reminders-timeline-19a4.62826877.workers.dev/Policy_Violation/",
+          "segment": "phish_openphish",
+          "score": 12
+        },
+        {
+          "url": "https://www.homelifemoves.com/Home/Landing",
+          "segment": "phish_openphish",
+          "score": 0
+        },
+        {
+          "url": "https://chtme.com/447xxx000",
+          "segment": "phish_openphish",
+          "score": 5
+        },
+        {
+          "url": "https://openanthropic.com/view/b3a9e7acc9",
+          "segment": "phish_openphish",
+          "score": 0
+        },
+        {
+          "url": "https://www.roblox.ly/users/6251156411/profile",
+          "segment": "phish_openphish",
+          "score": 0
+        },
+        {
+          "url": "https://manualresolve.com/",
+          "segment": "phish_phishdb_https",
+          "score": 0
+        },
+        {
+          "url": "https://moderatortestsacademy.com/",
+          "segment": "phish_phishdb_https",
+          "score": 0
+        },
+        {
+          "url": "https://www.matadormeteo.com/survey/27415/source=39-/subid=39/nrp=2b91c740b03a4567ae2eead54ff56d45",
+          "segment": "phish_phishdb_https",
+          "score": 0
+        },
+        {
+          "url": "https://mcnamarastone.com/",
+          "segment": "phish_phishdb_https",
+          "score": 0
+        },
+        {
+          "url": "https://gamecak.com/build-item-terbaik-dan-combo-kagura-mobile-legends",
+          "segment": "phish_phishdb_https",
+          "score": 0
+        },
+        {
+          "url": "https://fundsocialdope.com/it-amazon-pl/?item=x&clickid=x&pubid=x&var1=x",
+          "segment": "phish_phishdb_https",
+          "score": 1
+        },
+        {
+          "url": "https://app.notificationeditdata.com/session/?view=x&appidkey=x&country=x",
+          "segment": "phish_phishdb_https",
+          "score": 0
+        },
+        {
+          "url": "https://cdpcs.co.uk/",
+          "segment": "phish_phishdb_https",
+          "score": 0
+        }
+      ],
+      "batched_throughput_ms_per_url": 9.67
+    }
+  },
+  "cpu_single_url_latency_ms": {
+    "n": 30,
+    "p50": 55.52,
+    "p95": 71.76,
+    "mean": 58.39
+  }
+}

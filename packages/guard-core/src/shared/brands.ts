@@ -10,7 +10,7 @@
  */
 export const TOP_RU_BRANDS = [
   // Russian banks
-  'sberbank', 'tinkoff', 'vtb', 'alfabank', 'raiffeisen', 'gazprombank',
+  'sberbank', 'sber', 'tinkoff', 'tbank', 'vtb', 'alfabank', 'raiffeisen', 'gazprombank',
   'otkritie', 'pochtabank', 'rosbank', 'mkb', 'sovcombank', 'rshb',
   'psbank', 'uralsib', 'promsvyazbank', 'absolutbank', 'citimoscow',
   // Russian government services
@@ -46,7 +46,7 @@ export const SUSPICIOUS_WORDS = [
   'payment', 'pay', 'billing', 'invoice', 'wallet', 'card', 'credit', 'debit',
   'support', 'help', 'service', 'center', 'official', 'auth', 'authenticate',
   'recovery', 'restore', 'unlock', 'reset', 'activate',
-  'vhod', 'vход', 'lichniy', 'kabinet', 'oplata', 'platezh',
+  'vhod', 'вход', 'lichniy', 'kabinet', 'oplata', 'platezh',
 ]
 
 export const FREE_HOSTING_DOMAINS = [
@@ -130,4 +130,70 @@ export const DANGEROUS_EXTENSIONS = [
 /** Schemes that are never legitimate for a top-level navigation target. */
 export const SUSPICIOUS_SCHEMES = new Set([
   'javascript:', 'data:', 'file:', 'ftp:', 'blob:', 'vbscript:',
+])
+
+/**
+ * Brand names that also occur as standard generic subdomains (e.g. `mail.hse.ru`,
+ * `ok.example.com`). Excluded from naive subdomain impersonation so university
+ * and corporate mail servers are not flagged as phishing.
+ */
+export const GENERIC_SUBDOMAIN_BRANDS = new Set([
+  'mail', 'ok', 'mos', 'ria', 'ups', 'dpd',
+])
+
+/**
+ * Common file extensions that look like `name.ext` inside URL paths/queries and
+ * must not be mistaken for a second domain by `hasMultipleDomainsInUrl`.
+ */
+export const FILE_EXTENSIONS_NOT_TLDS = new Set([
+  'html', 'htm', 'php', 'asp', 'aspx', 'jsp', 'js', 'mjs', 'cjs', 'css',
+  'png', 'jpg', 'jpeg', 'gif', 'svg', 'webp', 'ico', 'pdf', 'doc', 'docx',
+  'xls', 'xlsx', 'ppt', 'pptx', 'txt', 'xml', 'json', 'csv', 'zip', 'tar',
+  'gz', 'mp4', 'mp3', 'woff', 'woff2', 'map', 'md', 'exe', 'msi', 'dmg', 'apk',
+])
+
+/**
+ * Official registrable domains of known brands. Only exact registrable matches
+ * here qualify for `registrableIsBrand` (and therefore the ML safe-cap), so
+ * TLD-swaps like `gosuslugi.top` or `paypal.xyz` can never be capped to safe.
+ */
+export const OFFICIAL_BRAND_DOMAINS = new Set([
+  // Russian banks
+  'sberbank.ru', 'sber.ru', 'сбербанк.рф', 'tinkoff.ru', 'tbank.ru', 'vtb.ru',
+  'alfabank.ru', 'raiffeisen.ru', 'gazprombank.ru', 'otkritie.ru', 'pochtabank.ru',
+  'rosbank.ru', 'mkb.ru', 'sovcombank.ru', 'rshb.ru', 'psbank.ru', 'uralsib.ru',
+  'promsvyazbank.ru', 'absolutbank.ru', 'citimoscow.ru',
+  // Russian government services
+  'gosuslugi.ru', 'госуслуги.рф', 'nalog.ru', 'nalog.gov.ru', 'pfr.gov.ru',
+  'fss.ru', 'mos.ru', 'esia.gosuslugi.ru', 'fssp.gov.ru', 'mvd.ru', 'мвд.рф',
+  'fsb.ru', 'фсб.рф', 'minzdrav.gov.ru', 'минздрав.рф', 'rosreestr.gov.ru',
+  'росреестр.рф', 'egov.kz', 'президент.рф', 'правительство.рф',
+  // Russian energy and media
+  'gazprom.ru', 'lukoil.ru', 'rosneft.ru', 'sberinsurance.ru', 'ingos.ru',
+  'domclick.ru', 'rostelecom.ru', 'rbc.ru', 'kommersant.ru', 'interfax.ru',
+  // Russian marketplaces, retail, telecom
+  'ozon.ru', 'wildberries.ru', 'avito.ru', 'youla.ru', 'lamoda.ru', 'mvideo.ru',
+  'eldorado.ru', 'citilink.ru', 'dns-shop.ru', 'svyaznoy.ru', 'beeline.ru',
+  'megafon.ru', 'mts.ru', 'tele2.ru',
+  // Russian portals and media
+  'yandex.ru', 'yandex.com', 'mail.ru', 'vk.com', 'vk.ru', 'ok.ru',
+  'rambler.ru', 'lenta.ru', 'ria.ru',
+  // Russian logistics
+  'cdek.ru', 'boxberry.ru', 'pochta.ru', 'почта.рф', 'dpd.ru', 'sberlogistics.ru',
+  // Global messengers and social
+  'telegram.org', 't.me', 'whatsapp.com', 'instagram.com', 'facebook.com',
+  'twitter.com', 'linkedin.com', 'discord.com', 'tiktok.com', 'snapchat.com',
+  'reddit.com', 'pinterest.com',
+  // Global tech and cloud
+  'youtube.com', 'google.com', 'google.ru', 'google.co.uk', 'apple.com',
+  'microsoft.com', 'amazon.com', 'amazon.co.uk', 'outlook.com', 'office365.com',
+  'icloud.com', 'dropbox.com', 'github.com', 'gitlab.com', 'adobe.com',
+  'zoom.us', 'slack.com', 'notion.so', 'netflix.com', 'spotify.com',
+  'steam.com', 'steampowered.com', 'epicgames.com', 'roblox.com',
+  // Global payments and finance
+  'paypal.com', 'stripe.com', 'revolut.com', 'wise.com', 'visa.com',
+  'mastercard.com', 'coinbase.com', 'binance.com', 'metamask.io',
+  'blockchain.com', 'kraken.com',
+  // Global shipping
+  'dhl.com', 'fedex.com', 'ups.com', 'usps.com',
 ])

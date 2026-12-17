@@ -6,3 +6,7 @@ data/model.json
 data/metrics.json
 .pytest_cache/
 .DS_Store
+data/benchmark/*_raw*
+data/benchmark/top-1m.csv
+data/benchmark/phishdb_*.txt
+data/benchmark/phishtank_raw.csv

@@ -37,12 +37,25 @@ PHISHING = [
 # These must stay calm on the rules AND survive a maximally nervous neural net.
 LEGIT = [
     "https://sberbank.ru",
+    "https://sber.ru",
+    "https://tbank.ru",
     "https://mail.google.com",   # BERT rates this ~0.98; must not block Gmail
     "https://ozon.ru",           # BERT rates this ~0.99
     "https://accounts.google.com",
     "https://github.com",
     "https://www.microsoft.com",
     "https://web.telegram.org",
+    "https://google.co.uk",
+    "https://госуслуги.рф",
+    "https://почта.рф",
+]
+
+NEUTRAL_LEGIT = [
+    "https://mail.hse.ru",
+    "https://hse.ru/en/index.html",
+    "https://орех.рф",
+    "https://main.ru",
+    "https://stream.com",
 ]
 
 failures: list[str] = []
@@ -70,6 +83,20 @@ for url in LEGIT:
         rule < WARN and blended < WARN,
         f"{url} -> rule={rule} blended={blended} via={method} (both < {WARN})",
     )
+
+print("\nnon-brand legitimate sites stay safe on deterministic rules:")
+for url in NEUTRAL_LEGIT:
+    rule = _rule_score(extract_features(url))
+    check(rule < WARN, f"{url} -> rule={rule} (< {WARN})")
+
+print("\nTLD-swap domains are never capped down to safe by the brand allowlist:")
+tld_swap_features = extract_features("https://gosuslugi.top")
+tld_swap_rule = _rule_score(tld_swap_features)
+tld_swap_blended, tld_swap_method = _blend(tld_swap_features, bert_score=99)
+check(
+    tld_swap_rule >= WARN and tld_swap_blended >= DANGER and tld_swap_method != "rule-override",
+    f"https://gosuslugi.top -> rule={tld_swap_rule} blended={tld_swap_blended} via={tld_swap_method}",
+)
 
 print("\nblend lets the net catch novel phishing the rules miss:")
 # A domain with no rule signal but a confident net verdict should still rise.

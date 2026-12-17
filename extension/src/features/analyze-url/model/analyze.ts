@@ -1,5 +1,6 @@
 import {
   analyzeUrl,
+  riskLevelForScore,
   scoreUrl,
   type AnalysisResult,
   type DomFeatures,
@@ -38,11 +39,8 @@ interface ComposedResult extends AnalysisResult {
   intelSignals?: RiskSignal[]
 }
 
-function toLevel(score: number): AnalysisResult['level'] {
-  if (score <= 30) return 'safe'
-  if (score <= 70) return 'suspicious'
-  return 'danger'
-}
+const CRITICAL_DOM_KEYS = new Set(['password_on_http', 'crypto_drainer'])
+const CRITICAL_DOM_FLOOR = 35
 
 /** Entries written before the component fields existed carry only the total. */
 function toComposed(result: AnalysisResult): ComposedResult {
@@ -54,13 +52,15 @@ function toComposed(result: AnalysisResult): ComposedResult {
 }
 
 function recompose(result: ComposedResult): ComposedResult {
-  const dom = Math.round((result.domScore ?? 0) * DOM_WEIGHT)
+  const rawDom = Math.round((result.domScore ?? 0) * DOM_WEIGHT)
+  const hasCriticalDom = (result.domSignals ?? []).some((s) => CRITICAL_DOM_KEYS.has(s.key))
+  const dom = hasCriticalDom ? Math.max(rawDom, CRITICAL_DOM_FLOOR) : rawDom
   const intel = result.intelScore ?? 0
   const score = Math.min(100, result.baseScore + dom + intel)
   return {
     ...result,
     score,
-    level: toLevel(score),
+    level: riskLevelForScore(score),
     signals: [
       ...result.baseSignals,
       ...(result.domSignals ?? []),
@@ -146,12 +146,14 @@ export async function analyzeAndStore(url: string, tabId: number): Promise<Analy
     // flight. If the tab moved to another URL meanwhile, drop the response.
     const current = await getStored(tabId)
     if (!current || current.url !== url || current.trusted) return
-    await storeAndBroadcast(tabId, recompose({
+    const composed = recompose({
       ...current,
       baseScore: enhanced.score,
       baseSignals: enhanced.signals,
       mlEnhanced: true,
-    }))
+    })
+    await setCache(url, composed)
+    await storeAndBroadcast(tabId, composed)
   })
 
   return result

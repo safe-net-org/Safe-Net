@@ -104,7 +104,7 @@ function sanitizeForModel(rawUrl: string): string {
 
 	const sanitizedQuery = new URLSearchParams()
 	for (const [name] of parsed.searchParams) {
-		sanitizedQuery.append(name, '[redacted]')
+		sanitizedQuery.append(name, 'x')
 	}
 	parsed.search = sanitizedQuery.toString()
 

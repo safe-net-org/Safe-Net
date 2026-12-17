@@ -63,6 +63,12 @@ describe('phishing is caught', () => {
 
 	// The exact pattern lesson 03-dangerous-links/01-url-analysis teaches:
 	// read the registrable domain right to left.
+	it('flags TLD-swap attacks on known brands', () => {
+		expect(score('https://gosuslugi.top')).toBeGreaterThanOrEqual(WARN_THRESHOLD)
+		expect(signalsOf('https://gosuslugi.top')).toContain('tld_swap')
+		expect(score('https://sberbank.xyz')).toBeGreaterThanOrEqual(WARN_THRESHOLD)
+	})
+
 	it('flags a brand buried in a subdomain', () => {
 		expect(
 			score('https://sberbank.com.verify-account.info/login')
@@ -75,15 +81,18 @@ describe('phishing is caught', () => {
 
 describe('legitimate sites are left alone', () => {
 	// Regression: `mail` is on the brand list for mail.ru, which made every
-	// mail.* subdomain look like brand impersonation. Gmail scored 88/danger.
-	it('does not flag a brand subdomain of that same brand', () => {
+	// mail.* subdomain look like brand impersonation. Gmail and mail.hse.ru scored 88/danger.
+	it('does not flag a brand subdomain or generic mail.* subdomain', () => {
 		expect(score('https://mail.google.com')).toBeLessThan(WARN_THRESHOLD)
+		expect(score('https://mail.hse.ru')).toBeLessThan(WARN_THRESHOLD)
 		expect(score('https://accounts.google.com')).toBeLessThan(WARN_THRESHOLD)
 		expect(score('https://drive.google.com')).toBeLessThan(WARN_THRESHOLD)
 	})
 
 	it.each([
 		'https://sberbank.ru',
+		'https://sber.ru',
+		'https://tbank.ru',
 		'https://mail.ru',
 		'https://ozon.ru',
 		'https://github.com',
@@ -92,6 +101,13 @@ describe('legitimate sites are left alone', () => {
 		'https://web.telegram.org',
 		'https://en.wikipedia.org/wiki/Phishing',
 		'https://developer.mozilla.org',
+		'https://google.co.uk',
+		'https://hse.ru/en/index.html',
+		'https://госуслуги.рф',
+		'https://почта.рф',
+		'https://орех.рф',
+		'https://main.ru',
+		'https://stream.com',
 	])('does not flag %s', url => {
 		expect(score(url)).toBeLessThan(WARN_THRESHOLD)
 	})

@@ -1,14 +1,15 @@
 import {
 	DANGEROUS_EXTENSIONS,
+	FILE_EXTENSIONS_NOT_TLDS,
 	FREE_HOSTING_DOMAINS,
+	OFFICIAL_BRAND_DOMAINS,
 	SUSPICIOUS_SCHEMES,
 	SUSPICIOUS_TLDS,
 	SUSPICIOUS_WORDS,
-	TOP_RU_BRANDS,
 	URL_SHORTENERS,
 } from '../shared/brands'
+import { splitDomain } from '../shared/domain'
 import { punycodeToUnicode } from '../shared/punycode'
-import { transliterate } from '../shared/text'
 import {
 	detectBrandToken,
 	detectLeetSquat,
@@ -21,6 +22,7 @@ import { detectTyposquatting } from './typosquatting'
 import type { UrlFeatures } from '../model/types'
 
 const IP_REGEX = /^(\d{1,3}\.){3}\d{1,3}(:\d+)?$/
+const IPV6_REGEX = /^\[?[0-9a-f:]*:[0-9a-f:]*:[0-9a-f:]*\]?$/i
 const HEX_REGEX = /%[0-9a-fA-F]{2}/g
 const ENCODED_IP_REGEX = /^(0x[0-9a-f]+|\d{8,12})$/i
 
@@ -44,28 +46,8 @@ function countMatches(str: string, pattern: RegExp): number {
 	return (str.match(pattern) ?? []).length
 }
 
-function getSubdomainDepth(hostname: string): number {
-	return Math.max(0, hostname.split('.').length - 2)
-}
-
-function getTld(hostname: string): string {
-	return hostname.split('.').pop()!.toLowerCase()
-}
-
-function getRegistrableDomain(hostname: string): string {
-	const parts = hostname.split('.')
-	return parts.length >= 2 ? parts.slice(-2).join('.') : hostname
-}
-
-const BRAND_SET = new Set<string>(TOP_RU_BRANDS)
-
-/** True when the second-level label of a registrable domain is a known brand. */
 function isKnownBrandDomain(registrableDomain: string): boolean {
-	const sld = registrableDomain.split('.')[0] ?? ''
-	const core = transliterate(sld)
-		.toLowerCase()
-		.replace(/[^a-z0-9]/g, '')
-	return BRAND_SET.has(core)
+	return OFFICIAL_BRAND_DOMAINS.has(registrableDomain.toLowerCase())
 }
 
 function hasFreeHostingDomain(hostname: string): boolean {
@@ -74,7 +56,10 @@ function hasFreeHostingDomain(hostname: string): boolean {
 
 function hasMultipleDomainsInUrl(rawUrl: string): boolean {
 	const domainPattern = /[a-zA-Z0-9-]+\.[a-zA-Z]{2,}/g
-	const matches = rawUrl.match(domainPattern) ?? []
+	const matches = (rawUrl.match(domainPattern) ?? []).filter(match => {
+		const ext = match.split('.').pop()?.toLowerCase() ?? ''
+		return !FILE_EXTENSIONS_NOT_TLDS.has(ext)
+	})
 	return matches.length > 1
 }
 
@@ -131,10 +116,12 @@ export function analyzeUrl(rawUrl: string): UrlFeatures {
 	const leetResult = detectLeetSquat(unicodeHost)
 	const brandTokenResult = detectBrandToken(unicodeHost)
 
-	const registrableDomain = getRegistrableDomain(unicodeHost)
+	const domainParts = splitDomain(unicodeHost)
+	const registrableDomain = domainParts.registrableDomain
 	const registrableIsBrand = isKnownBrandDomain(registrableDomain)
-	const tld = getTld(unicodeHost)
-	const tldSuspicious = SUSPICIOUS_TLDS.has('.' + tld)
+	const tld = domainParts.tld
+	const lastTldLabel = tld.split('.').pop() ?? tld
+	const tldSuspicious = SUSPICIOUS_TLDS.has('.' + lastTldLabel)
 
 	const credentialParams: string[] = []
 	parsed.searchParams.forEach((_value, keyName) => {
@@ -168,7 +155,7 @@ export function analyzeUrl(rawUrl: string): UrlFeatures {
 		digitCount: countMatches(unicodeHost, /\d/g),
 		slashCount: countMatches(path, /\//g),
 		queryParamCount: query ? query.slice(1).split('&').length : 0,
-		hasIp: IP_REGEX.test(rawHost),
+		hasIp: IP_REGEX.test(rawHost) || IPV6_REGEX.test(rawHost),
 		hasHttps: protocol === 'https:',
 		hasPunycode,
 		hasCyrillicInDomain: idnResult.hasCyrillic,
@@ -177,7 +164,7 @@ export function analyzeUrl(rawUrl: string): UrlFeatures {
 		hasDoubleSlash: path.includes('//'),
 		hasFreeHosting: hasFreeHostingDomain(unicodeHost),
 		domainEntropy: shannonEntropy(unicodeHost.replace(/\./g, '')),
-		subdomainDepth: getSubdomainDepth(unicodeHost),
+		subdomainDepth: domainParts.subdomains.length,
 		suspiciousWordCount: suspiciousMatches.length,
 		suspiciousWords: suspiciousMatches,
 		levenshteinDistance: typosquatResult.distance,
