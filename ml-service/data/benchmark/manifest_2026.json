@@ -1,0 +1,25 @@
+{
+  "built_at_utc": "2026-12-17T15:40:34.452382+00:00",
+  "seed": 20261217,
+  "counts": {
+    "phish_2026": 1297,
+    "benign_tranco_2026": 1400,
+    "hard_benign_2026": 200,
+    "total": 2897
+  },
+  "source_feeds": {
+    "openphish": {
+      "url": "https://raw.githubusercontent.com/openphish/public_feed/refs/heads/main/feed.txt",
+      "sha256": "f886d9f7a5342392811effc5764b7911b7929e4ca80c55d4bf016244ab593b8f"
+    },
+    "phishing_database_active": {
+      "url": "https://raw.githubusercontent.com/Phishing-Database/Phishing.Database/master/phishing-links-ACTIVE.txt",
+      "sha256": "be4a179b3ac92b7135595b459c2c9867fe681c12209489dd99517db8407a67c6"
+    },
+    "tranco_top1m": {
+      "url": "https://tranco-list.eu/top-1m.csv.zip",
+      "sha256": "8871bc75f6b400dd7556cf11b408a192670b942c361b19493e24251ac20aae40"
+    },
+    "phishtank_note": "Anonymous PhishTank CSV download returned HTTP rate-limit message on 2026-12-17; OpenPhish + Phishing.Database active feeds were used instead."
+  }
+}

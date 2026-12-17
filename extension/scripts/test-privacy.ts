@@ -9,7 +9,7 @@ import {
   getSettings,
   normalizeSettings,
 } from '../src/shared/lib/settings'
-import { sanitizeUrlForMl } from '../src/shared/lib/url-privacy'
+import { isPrivateOrLocalHost, sanitizeUrlForMl } from '../src/shared/lib/url-privacy'
 
 function equal<T>(actual: T, expected: T, label: string): void {
   if (actual !== expected) {
@@ -53,18 +53,24 @@ const sanitized = sanitizeUrlForMl(
 equal(
   sanitized,
   'https://example.com:8443/account/login'
-  + '?token=%5Bredacted%5D&next=%5Bredacted%5D',
+  + '?token=x&next=x',
   'URL sanitizer',
 )
 for (const secret of ['alice', 'super-secret', 'private-value', 'session-secret']) {
   ok(!sanitized?.includes(secret), `sanitizer leaked ${secret}`)
 }
+ok(!sanitized?.includes('%5B') && !sanitized?.includes('%5D'), 'sanitizer introduced percent-encoding noise')
 equal(
   sanitizeUrlForMl('https://example.com/check?id=one&id=two&flag'),
   'https://example.com/check'
-  + '?id=%5Bredacted%5D&id=%5Bredacted%5D&flag=%5Bredacted%5D',
+  + '?id=x&id=x&flag=x',
   'query names and multiplicity',
 )
+equal(isPrivateOrLocalHost('localhost'), true, 'localhost is private')
+equal(isPrivateOrLocalHost('192.168.1.10'), true, 'RFC1918 192.168 is private')
+equal(isPrivateOrLocalHost('10.0.0.5'), true, 'RFC1918 10.x is private')
+equal(isPrivateOrLocalHost('school.local'), true, '.local is private')
+equal(isPrivateOrLocalHost('example.com'), false, 'public host is not private')
 equal(sanitizeUrlForMl('file:///tmp/private'), null, 'non-HTTP URL')
 equal(sanitizeUrlForMl('not a URL'), null, 'relative URL')
 
@@ -162,10 +168,15 @@ await queryMlService(
 )
 equal(
   transmittedUrl,
-  'https://example.com/login?token=%5Bredacted%5D',
+  'https://example.com/login?token=x',
   'request boundary sanitizer',
 )
 equal(fetchCalls, 1, 'opted-in ML request count')
+
+// Private/intranet host must never be sent to third-party Threat Intel or remote ML.
+const privateIntel = await fetchDomainIntel('intranet.local')
+equal(privateIntel.errors.includes('private-host'), true, 'private host blocked from threat intel')
+equal(fetchCalls, 1, 'private host triggered zero intel fetches')
 globalThis.fetch = originalFetch
 
 console.log('Extension privacy, migration, sanitizer, and endpoint checks passed.')

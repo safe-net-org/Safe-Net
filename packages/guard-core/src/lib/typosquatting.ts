@@ -1,4 +1,5 @@
 import { TOP_RU_BRANDS } from '../shared/brands'
+import { splitDomain } from '../shared/domain'
 import { levenshtein, transliterate } from '../shared/text'
 
 export interface TyposquatResult {
@@ -8,8 +9,7 @@ export interface TyposquatResult {
 }
 
 function extractCoreDomain(hostname: string): string {
-	const parts = hostname.replace(/^www\./, '').split('.')
-	return parts.length >= 2 ? parts[parts.length - 2] : parts[0]
+	return splitDomain(hostname.replace(/^www\./, '')).sld
 }
 
 /**
@@ -18,6 +18,10 @@ function extractCoreDomain(hostname: string): string {
  * `sberbank` against the Latin brand list). An exact match returns
  * `isTyposquat: false` — exact Cyrillic spoofs are handled separately by
  * the brand-impersonation detector.
+ *
+ * Fuzzy Levenshtein matching is restricted to brands of length >= 6 (threshold 1
+ * for 6-char brands, 2 for 7+ char brands) to avoid flagging common dictionary
+ * words (`main.ru` vs `mail`, `stream.com` vs `steam`, `credit.ru` vs `reddit`).
  */
 export function detectTyposquatting(hostname: string): TyposquatResult {
 	const rawCore = extractCoreDomain(hostname).toLowerCase()
@@ -30,6 +34,7 @@ export function detectTyposquatting(hostname: string): TyposquatResult {
 		if (core === brand) {
 			return { isTyposquat: false, nearestBrand: brand, distance: 0 }
 		}
+		if (brand.length < 6) continue
 		const dist = levenshtein(core, brand)
 		if (dist < minDistance) {
 			minDistance = dist
@@ -37,8 +42,12 @@ export function detectTyposquatting(hostname: string): TyposquatResult {
 		}
 	}
 
-	const threshold = nearestBrand.length <= 5 ? 1 : 2
-	const isTyposquat = minDistance <= threshold && minDistance > 0 && core.length >= 4
+	if (!nearestBrand) {
+		return { isTyposquat: false, nearestBrand: '', distance: 999 }
+	}
+
+	const threshold = nearestBrand.length === 6 ? 1 : 2
+	const isTyposquat = minDistance <= threshold && minDistance > 0 && core.length >= 5
 
 	return { isTyposquat, nearestBrand, distance: minDistance }
 }

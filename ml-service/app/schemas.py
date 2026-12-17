@@ -4,7 +4,7 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
-REDACTED_QUERY_VALUE = "[redacted]"
+REDACTED_QUERY_VALUE = "x"
 
 
 def sanitize_url_for_analysis(raw_url: str) -> str:
@@ -60,7 +60,7 @@ class PredictRequest(BaseModel):
             "Absolute HTTP(S) URL. Credentials, query values, and fragments "
             "are removed during validation."
         ),
-        examples=["https://example.com/login?next=%5Bredacted%5D"],
+        examples=["https://example.com/login?next=x"],
     )
 
     @field_validator("url")

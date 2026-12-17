@@ -54,8 +54,10 @@ export function blendWithMl(
 		return { score, level: riskLevelForScore(score), method: 'rule-override' }
 	}
 
-	if (f.registrableIsBrand && rule < KNOWN_BRAND_RULE_CAP) {
-		// github.com, mail.google.com — the net's nervousness is overruled.
+	if (f.registrableIsBrand && !f.isTldSwap && rule < KNOWN_BRAND_RULE_CAP) {
+		// Official brand domains (github.com, mail.google.com, sberbank.ru) —
+		// the net's nervousness is overruled, while TLD-swaps (gosuslugi.top)
+		// never qualify for the safe cap.
 		const score = Math.min(bertScore, KNOWN_BRAND_SAFE_CAP)
 		return { score, level: riskLevelForScore(score), method: 'rule-override' }
 	}

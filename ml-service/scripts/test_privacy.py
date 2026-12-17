@@ -27,16 +27,17 @@ def main() -> None:
     ).url
     assert sanitized == (
         "https://example.com:8443/account/login"
-        "?token=%5Bredacted%5D&next=%5Bredacted%5D"
+        "?token=x&next=x"
     )
     for secret in ("alice", "super-secret", "private-value", "session-secret"):
         assert secret not in sanitized
+    assert "%5B" not in sanitized and "%5D" not in sanitized
 
     duplicates = PredictRequest(
         url="https://example.com/check?id=one&id=two&flag"
     ).url
-    assert duplicates.count("id=%5Bredacted%5D") == 2
-    assert "flag=%5Bredacted%5D" in duplicates
+    assert duplicates.count("id=x") == 2
+    assert "flag=x" in duplicates
 
     assert PredictRequest(url="http://[::1]:8000/predict").url == (
         "http://[::1]:8000/predict"

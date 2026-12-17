@@ -27,5 +27,6 @@ export {
 	blendWithMl,
 	detectIdnHomograph,
 	detectTyposquatting,
+	riskLevelForScore,
 	scoreUrl,
 } from '@safe-net/guard-core'

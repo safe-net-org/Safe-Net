@@ -53,9 +53,12 @@ function isBlocked(data: DohResponse | null): boolean {
 }
 
 async function checkProvider(p: ThreatProvider, domain: string, control: DohResponse | null): Promise<ThreatHit> {
+  if (!control) {
+    return { source: p.label, listed: false, detail: 'unavailable (DNS control unreachable)' }
+  }
   const result = await doh(p.endpoint, domain)
   if (!result) return { source: p.label, listed: false, detail: 'no response' }
-  const controlResolved = Boolean(control?.Answer && control.Answer.length > 0)
+  const controlResolved = Boolean(control.Answer && control.Answer.length > 0)
   const providerResolved = Boolean(result.Answer && result.Answer.length > 0)
   const listed = controlResolved && (!providerResolved || isBlocked(result))
   return {
@@ -105,7 +108,10 @@ async function checkUrlhaus(domain: string): Promise<ThreatHit> {
 
 export async function checkThreatFeeds(domain: string): Promise<ThreatInfo | null> {
   try {
-    const control = await doh('https://cloudflare-dns.com/dns-query', domain)
+    // Fallback to Quad9 control DoH if Cloudflare DoH is blocked or unreachable.
+    const control =
+      (await doh('https://cloudflare-dns.com/dns-query', domain))
+      ?? (await doh('https://dns10.quad9.net/dns-query', domain))
     const [dohHits, urlhaus] = await Promise.all([
       Promise.all(PROVIDERS.map((p) => checkProvider(p, domain, control))),
       checkUrlhaus(domain),

@@ -53,6 +53,15 @@ describe('blendWithMl', () => {
 		expect(result.score).toBeGreaterThan(40)
 	})
 
+	it('does not cap a TLD-swap domain down to safe when ML flags it', () => {
+		// Regression: `gosuslugi.top` used to match registrableIsBrand by SLD alone
+		// and get capped down to 20 (safe) even when BERT returned 0.99.
+		const result = blendWithMl(local('https://gosuslugi.top'), 0.99)
+		expect(result.level).toBe('danger')
+		expect(result.score).toBeGreaterThanOrEqual(70)
+		expect(result.method).not.toBe('rule-override')
+	})
+
 	it('stays calm when both agree it is fine', () => {
 		const result = blendWithMl(local('https://developer.mozilla.org'), 0.02)
 		expect(result.level).toBe('safe')

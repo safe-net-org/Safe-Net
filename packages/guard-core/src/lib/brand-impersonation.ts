@@ -1,4 +1,9 @@
-import { TOP_RU_BRANDS } from '../shared/brands'
+import {
+	GENERIC_SUBDOMAIN_BRANDS,
+	OFFICIAL_BRAND_DOMAINS,
+	TOP_RU_BRANDS,
+} from '../shared/brands'
+import { splitDomain } from '../shared/domain'
 import { hasCyrillic, transliterate } from '../shared/text'
 
 export interface BrandImpersonationResult {
@@ -23,12 +28,13 @@ function toLatinCore(label: string): string {
 export function detectBrandImpersonation(
 	unicodeHost: string,
 ): BrandImpersonationResult {
-	const labels = unicodeHost.replace(/^www\./, '').split('.')
-	const sld = labels.length >= 2 ? labels[labels.length - 2] : labels[0]
-	const tld = labels.length >= 2 ? labels[labels.length - 1] : ''
+	const normalizedHost = unicodeHost.replace(/^www\./, '')
+	const { subdomains, sld, tld, registrableDomain } = splitDomain(normalizedHost)
 
-	// Case 1 — exact brand spelled with Cyrillic letters.
-	if (hasCyrillic(sld)) {
+	// Case 1 — exact brand spelled with Cyrillic letters on a non-official domain.
+	// Legitimate official Cyrillic `.рф` domains (e.g. госуслуги.рф, почта.рф)
+	// are exempt; Cyrillic brand labels on Latin TLDs (сбербанк.com) are caught.
+	if (hasCyrillic(sld) && !OFFICIAL_BRAND_DOMAINS.has(registrableDomain)) {
 		const latinCore = toLatinCore(sld)
 		if (BRAND_SET.has(latinCore)) {
 			return {
@@ -41,15 +47,13 @@ export function detectBrandImpersonation(
 
 	// Case 2 — brand used as a sub-domain, real domain is elsewhere.
 	//
-	// Skipped when the registrable domain is itself a known brand: `mail` is on
-	// the list (for mail.ru), which made `mail.google.com` — one of the most
-	// visited sites in the world — score 88/danger. A brand under a brand is
-	// that brand's own subdomain (mail.google.com, login.microsoft.com), not
-	// impersonation. The rule only holds when the real domain is a stranger.
-	if (labels.length >= 3 && !BRAND_SET.has(toLatinCore(sld))) {
-		for (const lbl of labels.slice(0, -2)) {
+	// Skipped when the registrable domain is itself an official brand domain
+	// (`mail.google.com`, `login.microsoft.com`) or when the subdomain is a
+	// generic infrastructure label like `mail` (`mail.hse.ru`, `mail.msu.ru`).
+	if (subdomains.length > 0 && !OFFICIAL_BRAND_DOMAINS.has(registrableDomain)) {
+		for (const lbl of subdomains) {
 			const core = toLatinCore(lbl)
-			if (BRAND_SET.has(core)) {
+			if (BRAND_SET.has(core) && !GENERIC_SUBDOMAIN_BRANDS.has(core)) {
 				return {
 					brandImpersonation: true,
 					impersonatedBrand: core,

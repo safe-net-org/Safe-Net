@@ -11,10 +11,15 @@
  *
  *   bunx tsx scripts/dump-detection-data.ts
  */
-import { CYRILLIC_TO_LATIN_MAP, TOP_RU_BRANDS } from '../src/shared/brands'
+import {
+	CYRILLIC_TO_LATIN_MAP,
+	OFFICIAL_BRAND_DOMAINS,
+	TOP_RU_BRANDS,
+} from '../src/shared/brands'
 
 const data = {
 	brands: [...TOP_RU_BRANDS].sort(),
+	officialDomains: [...OFFICIAL_BRAND_DOMAINS].sort(),
 	confusables: CYRILLIC_TO_LATIN_MAP,
 }
 

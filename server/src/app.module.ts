@@ -10,7 +10,11 @@ import { PublicModule } from './public/public.module'
 import { UserModule } from './user/user.module'
 
 const ONE_MINUTE_MS = 60_000
-const REQUESTS_PER_MINUTE = 120
+const parsedGlobalLimit = Number(process.env.GLOBAL_THROTTLE_LIMIT)
+const REQUESTS_PER_MINUTE =
+	Number.isFinite(parsedGlobalLimit) && parsedGlobalLimit > 0
+		? Math.floor(parsedGlobalLimit)
+		: 120
 
 @Module({
 	imports: [

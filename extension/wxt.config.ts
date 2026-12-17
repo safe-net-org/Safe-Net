@@ -17,7 +17,7 @@ export default defineConfig({
     short_name: 'SafeNet Guard',
     description: '__MSG_extensionDescription__',
     version: '0.2.0',
-    permissions: ['webNavigation', 'tabs', 'storage', 'activeTab', 'scripting'],
+    permissions: ['webNavigation', 'tabs', 'storage'],
     host_permissions: ['<all_urls>'],
     action: {
       default_title: '__MSG_actionTitle__',

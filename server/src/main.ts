@@ -8,6 +8,19 @@ const DEFAULT_PORT = 4200
 
 async function bootstrap() {
 	const app = await NestFactory.create(AppModule)
+	// Behind Nginx / reverse proxy in production, Express must trust the first
+	// proxy hop so ThrottlerGuard keys by real client IP rather than collapsing
+	// every user onto 127.0.0.1.
+	const trustProxyEnv = process.env.TRUST_PROXY
+	const trustProxyHops =
+		trustProxyEnv !== undefined
+			? Number(trustProxyEnv)
+			: process.env.NODE_ENV === 'production'
+				? 1
+				: 0
+	if (Number.isFinite(trustProxyHops) && trustProxyHops > 0) {
+		app.getHttpAdapter().getInstance().set('trust proxy', trustProxyHops)
+	}
 	const frontendOrigins = [
 		process.env.FRONTEND_URL,
 		...(process.env.NODE_ENV === 'production'

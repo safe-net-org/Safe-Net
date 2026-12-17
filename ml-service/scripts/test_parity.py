@@ -27,7 +27,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from app.features import CYRILLIC_TO_LATIN, TOP_RU_BRANDS  # noqa: E402
+from app.features import CYRILLIC_TO_LATIN, OFFICIAL_BRAND_DOMAINS, TOP_RU_BRANDS  # noqa: E402
 from app.features import extract_features  # noqa: E402
 from app.model import _rule_score, _rule_score_to_level, _rule_signals  # noqa: E402
 from app.features import features_to_dict  # noqa: E402
@@ -66,6 +66,17 @@ def main() -> None:
         )
     else:
         print(f"  [ok  ] brand list matches ({len(py_brands)} brands)")
+
+    ts_official = set(ts["officialDomains"])
+    py_official = set(OFFICIAL_BRAND_DOMAINS)
+    if ts_official != py_official:
+        only_ts = sorted(ts_official - py_official)
+        only_py = sorted(py_official - ts_official)
+        failures.append(
+            f"official domains drift — only in TS: {only_ts}; only in Python: {only_py}"
+        )
+    else:
+        print(f"  [ok  ] official domains match ({len(py_official)} domains)")
 
     ts_confusables = ts["confusables"]
     if ts_confusables != CYRILLIC_TO_LATIN:

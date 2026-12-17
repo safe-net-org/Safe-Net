@@ -16,7 +16,7 @@ truth:
 
 | Consumer | Uses it for |
 | :------- | :---------- |
-| `extension/` | Scoring every navigation before the page loads |
+| `extension/` | Scoring committed navigations locally without network requests |
 | `client/` (`/guard`) | The live scanner demo — the page runs the real engine, not a mock |
 | Tests | The rules are pure functions, so they are testable without a browser |
 
@@ -45,8 +45,8 @@ const features = analyzeUrl('https://sberbаnk.ru/login') // Cyrillic 'а'
 const result: AnalysisResult = scoreUrl('https://sberbаnk.ru/login', features)
 
 result.score // 0-100
-result.level // 'ok' | 'warn' | 'danger'
-result.signals // [{ id: 'idn_homograph', severity: 'high', label, description }]
+result.level // 'safe' | 'suspicious' | 'danger'
+result.signals // [{ key: 'idn_homograph', severity: 'high', message }]
 ```
 
 ## Detection layers

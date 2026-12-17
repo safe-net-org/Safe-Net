@@ -1,9 +1,16 @@
 import type { AnalysisResult, RiskSignal, UrlFeatures } from './types'
+import { hasCyrillic } from '../shared/text'
 import { riskLevelForScore } from './risk-level'
 
 export function scoreUrl(url: string, features: UrlFeatures): AnalysisResult {
 	let score = 0
 	const signals: RiskSignal[] = []
+	const tldLabel = features.registrableDomain.split('.').pop() ?? ''
+	const isNativeCyrillicDomain =
+		hasCyrillic(tldLabel) &&
+		!features.mixedScript &&
+		!features.idnHomograph &&
+		!features.brandImpersonation
 
 	if (features.idnHomograph) {
 		score = Math.max(score, 90)
@@ -84,7 +91,7 @@ export function scoreUrl(url: string, features: UrlFeatures): AnalysisResult {
 		signals.push({ key: 'ip_domain', message: 'Домен — IP-адрес вместо названия сайта', severity: 'high' })
 	}
 
-	if (features.hasPunycode) {
+	if (features.hasPunycode && !isNativeCyrillicDomain) {
 		score += 30
 		const decoded = features.punycodeDecoded ? ` → «${features.punycodeDecoded}»` : ''
 		signals.push({
@@ -131,11 +138,11 @@ export function scoreUrl(url: string, features: UrlFeatures): AnalysisResult {
 	}
 
 	if (features.isTldSwap) {
-		score += 25
+		score += 35
 		signals.push({
 			key: 'tld_swap',
 			message: `Бренд «${features.nearestBrand}» в подозрительной TLD-зоне`,
-			severity: 'medium',
+			severity: 'high',
 		})
 	}
 
@@ -179,7 +186,8 @@ export function scoreUrl(url: string, features: UrlFeatures): AnalysisResult {
 	if (
 		features.hasCyrillicInDomain &&
 		!features.idnHomograph &&
-		!features.brandImpersonation
+		!features.brandImpersonation &&
+		!isNativeCyrillicDomain
 	) {
 		score += 10
 		signals.push({ key: 'cyrillic_domain', message: 'Домен содержит кириллические символы', severity: 'low' })

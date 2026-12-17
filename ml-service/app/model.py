@@ -11,7 +11,7 @@ import os
 import re
 from typing import Optional
 
-from .features import UrlFeatures, extract_features, features_to_dict
+from .features import UrlFeatures, _has_cyrillic, extract_features, features_to_dict
 from .schemas import PredictResponse, ShapSignal
 
 logger = logging.getLogger(__name__)
@@ -111,9 +111,20 @@ def _signal_severity(contribution: int) -> str:
     return "low"
 
 
+def _is_native_cyrillic_domain(features: UrlFeatures) -> bool:
+    tld_label = features.tld.split(".")[-1] if features.tld else ""
+    return (
+        _has_cyrillic(tld_label)
+        and not features.mixed_script
+        and not features.idn_homograph
+        and not features.brand_impersonation
+    )
+
+
 def _rule_signals(features: UrlFeatures, feat_dict: dict[str, float]) -> list[ShapSignal]:
     """Expose the same rule keys and conditions as guard-core's scorer."""
     signals: list[ShapSignal] = []
+    native_cyrillic = _is_native_cyrillic_domain(features)
 
     def sig(fname: str, contribution: int, value: float = 1.0) -> None:
         signals.append(ShapSignal(
@@ -138,7 +149,7 @@ def _rule_signals(features: UrlFeatures, feat_dict: dict[str, float]) -> list[Sh
         sig("encoded_ip", 40)
     if features.has_ip:
         sig("ip_domain", 35)
-    if features.has_punycode:
+    if features.has_punycode and not native_cyrillic:
         sig("punycode", 30)
     if features.credential_in_query:
         sig("credential_in_query", 30)
@@ -149,7 +160,7 @@ def _rule_signals(features: UrlFeatures, feat_dict: dict[str, float]) -> list[Sh
     if features.has_suspicious_scheme and not features.has_data_uri:
         sig("suspicious_scheme", 20)
     if features.is_tld_swap:
-        sig("tld_swap", 25)
+        sig("tld_swap", 35)
     if not features.is_https and not features.has_suspicious_scheme:
         sig("no_https", 20)
     if features.is_url_shortener:
@@ -164,7 +175,7 @@ def _rule_signals(features: UrlFeatures, feat_dict: dict[str, float]) -> list[Sh
         sig("suspicious_tld", 15)
     if features.free_hosting:
         sig("free_hosting", 20)
-    if features.has_cyrillic and not features.idn_homograph and not features.brand_impersonation:
+    if features.has_cyrillic and not features.idn_homograph and not features.brand_impersonation and not native_cyrillic:
         sig("cyrillic_domain", 10)
     if features.non_standard_port:
         sig("nonstandard_port", 10)
@@ -210,6 +221,7 @@ def _brand_token_is_leet(features: UrlFeatures) -> bool:
 def _rule_score(features: UrlFeatures) -> int:
     """The deterministic score, mirroring packages/guard-core/model/score.ts."""
     score = 0
+    native_cyrillic = _is_native_cyrillic_domain(features)
     if features.idn_homograph:
         score = max(score, 90)
     if features.brand_impersonation:
@@ -224,7 +236,7 @@ def _rule_score(features: UrlFeatures) -> int:
         score += 40
     if features.has_ip:
         score += 35
-    if features.has_punycode:
+    if features.has_punycode and not native_cyrillic:
         score += 30
     if features.credential_in_query:
         score += 30
@@ -235,7 +247,7 @@ def _rule_score(features: UrlFeatures) -> int:
     if features.has_suspicious_scheme and not features.has_data_uri:
         score += 20
     if features.is_tld_swap:
-        score += 25
+        score += 35
     if not features.is_https and not features.has_suspicious_scheme:
         score += 20
     if features.is_url_shortener:
@@ -250,7 +262,7 @@ def _rule_score(features: UrlFeatures) -> int:
         score += 15
     if features.free_hosting:
         score += 20
-    if features.has_cyrillic and not features.idn_homograph and not features.brand_impersonation:
+    if features.has_cyrillic and not features.idn_homograph and not features.brand_impersonation and not native_cyrillic:
         score += 10
     if features.non_standard_port:
         score += 10
@@ -297,8 +309,10 @@ def _blend(features: UrlFeatures, bert_score: int) -> tuple[int, str]:
         return max(rule, bert_score), "rule-override"
 
     no_red_flags = rule <= 30
-    if features.registrable_is_brand and no_red_flags:
-        # github.com, mail.google.com — the net's nervousness is overruled.
+    if features.registrable_is_brand and not features.is_tld_swap and no_red_flags:
+        # Official brand domains (github.com, mail.google.com, sberbank.ru) —
+        # the net's nervousness is overruled, while TLD-swaps (gosuslugi.top)
+        # never qualify for the safe cap.
         return min(bert_score, _KNOWN_BRAND_SAFE_CAP), "rule-override"
 
     if rule >= 70:

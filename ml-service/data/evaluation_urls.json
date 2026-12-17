@@ -1,7 +1,7 @@
 {
   "name": "safe-net-curated-url-regression-v1",
   "description": "Small deterministic regression set. It is not a representative production benchmark.",
-  "decision_threshold": 40,
+  "decision_threshold": 31,
   "samples": [
     {"url": "https://sberbаnk.ru/login", "label": "phishing", "case": "Cyrillic homograph"},
     {"url": "https://paypαl.com", "label": "phishing", "case": "Greek homograph"},
@@ -11,8 +11,14 @@
     {"url": "https://paypa1.com", "label": "phishing", "case": "Course regression"},
     {"url": "https://micros0ft-alerts.com", "label": "phishing", "case": "Brand token plus leet"},
     {"url": "https://sberbank.com.verify-account.info/login", "label": "phishing", "case": "Brand subdomain lure"},
+    {"url": "https://gosuslugi.top", "label": "phishing", "case": "Brand TLD swap"},
     {"url": "https://sberbank.ru", "label": "benign", "case": "Known brand"},
     {"url": "https://mail.google.com", "label": "benign", "case": "Known brand subdomain"},
+    {"url": "https://mail.hse.ru", "label": "benign", "case": "University mail subdomain"},
+    {"url": "https://google.co.uk", "label": "benign", "case": "Multi-label public suffix"},
+    {"url": "https://hse.ru/en/index.html", "label": "benign", "case": "Benign path with file extension"},
+    {"url": "https://госуслуги.рф", "label": "benign", "case": "Official Cyrillic .rf domain"},
+    {"url": "https://орех.рф", "label": "benign", "case": "Confusable Cyrillic word on .rf"},
     {"url": "https://ozon.ru", "label": "benign", "case": "Known brand"},
     {"url": "https://accounts.google.com", "label": "benign", "case": "Known brand auth"},
     {"url": "https://github.com", "label": "benign", "case": "Common developer site"},

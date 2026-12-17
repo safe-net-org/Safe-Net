@@ -47,6 +47,8 @@ export function detectIdnHomograph(
 	}
 
 	const labels = unicodeHost.split('.')
+	const tld = labels.length >= 2 ? labels[labels.length - 1] : ''
+	const isNativeCyrillicTld = hasCyrillic(tld) && !hasLatin(tld)
 
 	// Case 1 — a single label mixing real Latin with a confusable character
 	// (Cyrillic, Greek, or fullwidth). This is the classic sberbаnk / paypαl.
@@ -65,19 +67,22 @@ export function detectIdnHomograph(
 		}
 	}
 
-	// Case 2 — an all-confusable label that resolves to a pure-Latin look-alike.
-	for (const label of labels) {
-		if (hasConfusable(label) && !hasLatin(label)) {
-			const norm = visualNormalize(label)
-			if (norm !== label && /^[a-z0-9-]+$/.test(norm)) {
-				return {
-					isHomograph: true,
-					details: `Домен «${label}» визуально читается как «${norm}», но набран похожими символами`,
-					hasCyrillic: cyr,
-					hasPunycode,
-					lookalike: norm,
-					mixedScript: false,
-					scripts,
+	// Case 2 — an all-confusable label that resolves to a pure-Latin look-alike
+	// on a non-Cyrillic TLD (e.g. Cyrillic `орех.com` vs legitimate `орех.рф`).
+	if (!isNativeCyrillicTld) {
+		for (const label of labels) {
+			if (hasConfusable(label) && !hasLatin(label)) {
+				const norm = visualNormalize(label)
+				if (norm !== label && /^[a-z0-9-]+$/.test(norm)) {
+					return {
+						isHomograph: true,
+						details: `Домен «${label}» визуально читается как «${norm}», но набран похожими символами`,
+						hasCyrillic: cyr,
+						hasPunycode,
+						lookalike: norm,
+						mixedScript: false,
+						scripts,
+					}
 				}
 			}
 		}
