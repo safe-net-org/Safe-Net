@@ -1,62 +1,45 @@
-# Contributing
+# Contributing to Safe-Net
 
-Thanks for your interest in Safe-Net. This is a monorepo; the important thing to
-know before changing anything is how the pieces relate.
+Contributions, bug reports, curriculum improvements, and security reviews are welcome.
 
-## Setup
+## Development Setup
 
-```bash
-bun run setup      # deps, database, migrate, seed
-bun run dev        # web + API + ML + database
+Requirements: [Bun](https://bun.sh) `1.4.2+`, Docker (for PostgreSQL 16), and Python `3.12` (optional, only for `ml-service` and parity tests).
+
+```sh
+# Fresh local database: install deps, configure local env, migrate, and seed demo content
+bun run setup:demo
+
+# Start web (:3000), API (:4200), and PostgreSQL (:5433) without the optional ML service
+bun run dev:no-ml
 ```
 
-See the [README](README.md) for the full service map and the
-[architecture doc](docs/ARCHITECTURE.md) for how they fit together.
+To run the optional ML service and Python parity tests as well:
 
-## The one rule that matters
-
-**Detection logic lives in `packages/guard-core` and nowhere else.** It is
-imported by the extension and the web app, and mirrored in the ML service's
-Python. If you change a heuristic, change it there — and update *both* the
-TypeScript tests (`packages/guard-core`) and the Python tests
-(`ml-service/scripts/test_scoring.py`), because they assert the two
-implementations reach the same verdict. A rule that disagrees between the two is
-a bug, even if each side passes on its own.
-
-Course content makes the same promise: a lesson that teaches `paypa1.com` is
-phishing must not contradict what the detector scores it. If you add detection
-that changes a verdict a lesson relies on, check the lesson too.
-
-## Before you open a PR
-
-Run the checks CI runs:
-
-```bash
-bun run typecheck          # web + API
-bun run test               # server, guard engine, ML scoring
-bun run validate:content   # content quality floor
-bun run build              # web, API, extension
+```sh
+bun run setup:ml
+bun run dev
 ```
 
-CI runs the same on every push; a red build blocks merge.
+`bun run setup` applies migrations without touching existing users or progress; `bun run setup:demo` seeds curriculum and demo accounts into an empty local database only.
 
-## Content
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for system boundaries and data flows.
 
-Lessons live as Markdown/YAML under `server/content`, validated by a Zod schema
-(see [server/content/README.md](server/content/README.md)). Every factual claim
-must cite a source, every task needs a correct answer and per-option rationale,
-and difficulty must not decrease across a lesson. The validator enforces all of
-this — if `bun run validate:content` passes, the content is well-formed.
+## Non-Negotiable Invariants
 
-## Style
+Before opening a pull request, make sure your changes preserve these guarantees:
 
-- TypeScript and Python, matching the surrounding code.
-- Comments explain *why*, not *what* — especially the non-obvious security and
-  scoring decisions.
-- Keep functions single-responsibility; the detection engine stays pure (no
-  `browser.*`, no I/O) so it runs everywhere and stays testable.
+1. **Single detection source of truth & TS/Python parity:** Detection rules live in [`packages/guard-core`](packages/guard-core) (pure TypeScript, zero dependencies, no `browser.*` or I/O) and are mirrored in `ml-service`. Any heuristic, brand list, or confusable change must pass both `bun run test:guard` and `ml-service/scripts/test_parity.py`, and lessons referencing that rule must agree with the detector.
+2. **Local-first extension privacy:** A fresh SafeNet Guard install sends zero network traffic. Threat intelligence and ML remain separate opt-in layers, and optional requests must redact URL query values and fragments.
+3. **Server-side grading integrity:** Never expose phishing `meta.redFlags` or test answer keys in client payloads.
+4. **Validated bilingual curriculum:** Source lessons and tests under `server/content` and `server/content-ru` are validated by a Zod schema (`server/src/content/validate-content.ts`) covering citations, answer keys, rationales, and difficulty progression. Keep English and Russian UI catalogs in parity (`bun run check:i18n`).
+5. **Centralized theme tokens:** Keep client colors inside the semantic theme contract (`bun run check:colors`) and keep legacy admin modules unreachable (`bun run --cwd client check:legacy-admin`).
+6. **No secrets in commits or production logs:** Never commit `.env` files, keys, or database dumps (`bun run test:secrets`), and never log raw password-reset tokens or scanned URLs in production.
 
-## Security
+## Pull Request Checklist
 
-If you find a vulnerability, please open a private report rather than a public
-issue. The project is about security; we take its own seriously.
+- `bun run check` passes (typecheck across all workspaces, client lint, EN/RU catalog parity)
+- `bun run validate:content` passes
+- `bun run test` passes (API, `guard-core`, ML scoring/privacy/parity, extension privacy)
+- `bun run test:secrets`, `bun run build`, and `bun run test:package` pass
+- New behavior includes focused tests
